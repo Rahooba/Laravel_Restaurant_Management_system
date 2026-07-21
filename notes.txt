@@ -1,0 +1,108 @@
+                            installing the project
+
+2- installing Laravel breeze (بيعملي auth جاهزه)
+
+         1-composer require Laravel/breeze --dev
+         2-php artisan breeze: install
+         3-php artisan migrate
+
+3-start the project and make the home page :انا عايزه اعمل كونترولر فاضي عادي 
+                 php artisan make: controller Home Controller 
+
+         making index function going to home page
+        
+class HomeController extends Controller
+{
+    //
+    public function index()
+    {
+        return view('home');
+    }
+}      then create home.blade.php in the views           
+
+        going to web to make the home page route         
+
+4- making categories table : id, name ,slug:
+     1- php artisan make:model Category -mcr
+     2- making table migrations :
+     3-  Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->timestamps();
+        });
+
+5-making meal table : id , category_id , meal_name , meal_desc , price , image 
+     1-php artisan make:model Meal -mcr :
+     2-making table migration :
+     3-Schema::create('meals', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->double('price');
+            $table->string('image')->nullable();
+            $table->timestamps();
+        });
+    
+6-processing Category controller :
+class Category extends Model
+{
+    //making fillable fields
+    protected $fillable = ['name','slug'];
+}
+
+# making Meals function to make a one to many relationship between the two models
+
+   public function meals()
+    {
+        return $this->hasMany(Meal::class);
+    }
+
+7- processing Meal controller :
+class Meal extends Model
+{
+    //making fillable fields
+    protected $fillable = ['category_id','name','description','price','image'];
+}
+
+# making  function category to specify and link the category type of the meal 
+ public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+(Optional)- testing data using tinker tool :
+ php artisan tinker
+Psy Shell v0.12.10 (PHP 8.2.12 — cli) by Justin Hileman
+>
+>  App\Models\Category::create(['name'=>'pizaa','slug'=>'pizaa'])
+
+8- Making routes resource for Categories and Meals
+ # in web.php routespage :
+
+// getting category controller
+use App\Http\Controllers\CategoryController;
+// getting meal controller
+use App\Http\Controllers\MealController;
+
+#making route resource functions 
+
+Route::middleware('auth')->group(function () {
+    // put them into auth group
+    // making route for category controller
+    Route::resource('categories', CategoryController::class);
+
+    // making route for meal controller
+    Route::resource('meals', MealController::class);
+
+});
+----------------------------------------------------------------------------------
+                                start the design 
+
+shared admin layout using blade : create admin-layput.blade.php file in layout folder
+sidebar by bootstrap
+logout
+making our own dashboard : differ from the dashboard made for auth
+
+
+
